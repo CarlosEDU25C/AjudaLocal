@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AjudaLocal - Conectando Comércios Locais</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root{
+      --primary: #2563eb;
+      --secondary: #10b981;
+      --accent: #f59e0b;
+      --dark: #1e293b;
+      --light: #f8fafc;
+      --text-size: 16px;
+      --radius: 12px;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0;font-size:var(--text-size)}
+    html,body,#root{height:100%}
+
+    body{
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background:var(--light);
+      color:var(--dark);
+      line-height:1.6;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    .container{max-width:1200px;margin:0 auto;padding:0 20px}
+
+    .btn{padding:12px 18px;border-radius:8px;border:0;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+    .btn-primary{background:var(--primary);color:#fff}
+    .card{background:#fff;padding:1.5rem;border-radius:var(--radius);box-shadow:0 6px 18px rgba(0,0,0,0.06)}
+
+    header{background:#fff;box-shadow:0 2px 10px rgba(0,0,0,0.06);position:sticky;top:0;z-index:1000}
+    .header-content{display:flex;justify-content:space-between;align-items:center;padding:1rem 0}
+    .logo{font-weight:700;color:var(--primary);text-decoration:none;display:flex;gap:10px;align-items:center}
+
+    nav ul{display:flex;list-style:none;gap:1.5rem}
+    nav a{color:var(--dark);text-decoration:none;padding:6px 10px;border-radius:6px;font-weight:500}
+    nav a[aria-current="page"],nav a:hover{background:rgba(37,99,235,0.08);color:var(--primary)}
+
+    .hero{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;padding:3.5rem 0;text-align:center}
+    .hero h1{font-size:2.25rem;margin-bottom:.5rem}
+    .hero p{opacity:.95}
+    .hero-buttons{display:flex;gap:1rem;justify-content:center;margin-top:1.5rem;flex-wrap:wrap}
+
+    .accessibility-bar{background:var(--dark);color:#fff;padding:10px 0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+    .accessibility-btn{background:transparent;color:#fff;border:1px solid #fff;padding:6px 10px;border-radius:6px;cursor:pointer}
+
+    .form-section{padding:3rem 0;background:var(--light)}
+    .form-group{margin-bottom:1rem}
+    .form-label{display:block;margin-bottom:.5rem;font-weight:600}
+    .form-control{width:100%;padding:10px;border:2px solid #e2e8f0;border-radius:8px}
+    .form-control:focus{outline:3px solid rgba(37,99,235,0.12);border-color:var(--primary)}
+
+    .stores-section{padding:2.5rem 0}
+    .section-title{text-align:center;margin-bottom:2rem;font-size:1.5rem}
+    .stores-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}
+    .store-card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,0.06);transition:transform .25s;cursor:pointer}
+    .store-card:focus-within,.store-card:hover{transform:translateY(-6px)}
+    .store-image{height:140px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;color:#fff;font-size:2rem;position:relative;overflow:hidden}
+    .store-image img{width:100%;height:100%;object-fit:cover}
+    .store-info{padding:1rem}
+    .store-category{background:var(--accent);color:#fff;padding:4px 10px;border-radius:999px;font-size:.8rem;display:inline-block;margin-bottom:.5rem}
+
+    .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);align-items:center;justify-content:center;padding:1rem;z-index:2000}
+    .modal[open]{display:flex}
+    .modal-content{background:#fff;border-radius:12px;max-width:700px;width:100%;max-height:90vh;overflow:auto}
+    .modal-header{display:flex;justify-content:space-between;align-items:center;padding:1rem;border-bottom:1px solid #eef2f7}
+    .modal-body{padding:1rem}
+    .close-btn{background:transparent;border:0;font-size:1.5rem;cursor:pointer}
+
+    .whatsapp-float{position:fixed;right:20px;bottom:20px;background:#25D366;color:#fff;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.3rem;box-shadow:0 6px 18px rgba(0,0,0,0.25);z-index:1500}
+
+    footer{background:var(--dark);color:#fff;padding:2.25rem 0;margin-top:2rem}
+    .footer-content{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem}
+
+    .dark-theme{background:#0f1724;color:#e6eef8}
+    .dark-theme header{background:#071030}
+    .dark-theme .card{background:#071030;color:#e6eef8}
+
+    .store-detail-page{display:none}
+    .store-detail-header{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;padding:2rem 0}
+    .store-detail-content{padding:2rem 0}
+    .store-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+    .store-detail-image{width:100%;border-radius:12px;object-fit:cover;max-height:400px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;color:#666}
+    .products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1rem;margin-top:1rem}
+    .product-card{background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,0.08)}
+    .product-image{height:120px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .product-image img{width:100%;height:100%;object-fit:cover}
+    .product-info{padding:1rem}
+    .product-price{color:var(--secondary);font-weight:700;margin-top:0.5rem}
+
+    .chat-container{background:#fff;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,0.08);overflow:hidden;margin-top:2rem}
+    .chat-header{background:var(--primary);color:#fff;padding:1rem}
+    .chat-messages{height:300px;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:1rem}
+    .message{max-width:80%;padding:0.75rem;border-radius:12px}
+    .message.client{background:#e2e8f0;align-self:flex-start}
+    .message.owner{background:var(--primary);color:#fff;align-self:flex-end}
+    .chat-input{display:flex;padding:1rem;border-top:1px solid #e2e8f0}
+    .chat-input input{flex:1;padding:0.75rem;border:1px solid #e2e8f0;border-radius:8px;margin-right:0.5rem}
+
+    .comments-section{margin-top:2rem}
+    .comment{background:#fff;padding:1rem;border-radius:8px;margin-bottom:1rem;box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+    .comment-form{display:flex;gap:0.5rem;margin-top:1rem}
+    .comment-form input{flex:1;padding:0.75rem;border:1px solid #e2e8f0;border-radius:8px}
+
+    .dashboard-section{display:none;padding:2rem 0}
+    .user-type-selector{display:flex;gap:1rem;margin-bottom:2rem}
+    .user-type-btn{padding:1rem 2rem;border:2px solid var(--primary);border-radius:var(--radius);background:transparent;cursor:pointer;flex:1;transition:all 0.3s}
+    .user-type-btn.active{background:var(--primary);color:white}
+    .dashboard-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.5rem;margin-top:2rem}
+    .action-card{padding:1.5rem;background:white;border-radius:var(--radius);box-shadow:0 4px 12px rgba(0,0,0,0.08);text-align:center}
+    .action-card i{font-size:2rem;color:var(--primary);margin-bottom:1rem}
+
+    .image-preview{max-width:200px;max-height:200px;border-radius:8px;margin-top:10px;object-fit:cover}
+    .product-preview{max-width:100px;max-height:100px;border-radius:8px;margin-top:10px;object-fit:cover}
+
+    .featured-image{width:100%;height:200px;object-fit:cover;border-radius:12px;margin:1rem 0}
+    .store-banner{width:100%;height:300px;object-fit:cover;border-radius:12px}
+
+    @media (max-width:768px){
+      .header-content{flex-direction:column;gap:.75rem}
+      nav ul{gap:.75rem;flex-wrap:wrap;justify-content:center}
+      .hero h1{font-size:1.6rem}
+      .hero{padding:2rem 0}
+      .store-detail-grid{grid-template-columns:1fr}
+    }
+
+    :focus{outline:2px solid rgba(37,99,235,0.24);outline-offset:2px}
+  </style>
+</head>
+<body>
+  <div class="accessibility-bar" role="toolbar" aria-label="Barra de acessibilidade">
+    <button class="accessibility-btn" id="btnIncreaseText" aria-label="Aumentar texto">A+</button>
+    <button class="accessibility-btn" id="btnDecreaseText" aria-label="Diminuir texto">A-</button>
+    <button class="accessibility-btn" id="btnToggleTheme" aria-pressed="false">🌓 Tema</button>
+  </div>
+
+  <header>
+    <div class="container">
+      <div class="header-content">
+        <a href="#" class="logo" onclick="showPage('home', this);return false;">
+          <i class="fas fa-hands-helping"></i>
+          AjudaLocal
+        </a>
+
+        <nav aria-label="Navegação principal">
+          <ul>
+            <li><a href="#" onclick="showPage('home', this);return false;" aria-current="page">Início</a></li>
+            <li><a href="#" onclick="showPage('stores', this);return false;">Lojas</a></li>
+            <li><a href="#" onclick="showPage('about', this);return false;">Sobre</a></li>
+            <li><a href="#" onclick="openModal('loginModal', this);return false;">Entrar</a></li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="homePage">
+      <div class="hero">
+        <div class="container">
+          <h1>Conectando Comércios Locais</h1>
+          <p>Encontre e apoie negócios da sua comunidade. Juntos fortalecemos nossa economia local!</p>
+
+          <div class="hero-buttons">
+            <button class="btn btn-primary" id="btnOpenStoreModal"><i class="fas fa-plus"></i> Cadastrar Loja</button>
+            <button class="btn" id="btnGoToStores"><i class="fas fa-store"></i> Explorar Lojas</button>
+          </div>
+        </div>
+      </div>
+
+      <section class="stores-section">
+        <div class="container">
+          <h2 class="section-title">Lojas em Destaque</h2>
+          <div class="featured-image" style="background:#f1f5f9;display:flex;align-items:center;justify-content:center;color:#666">
+            <i class="fas fa-store" style="font-size: 4rem;"></i>
+          </div>
+          <div class="stores-grid" id="featuredStores" aria-live="polite"></div>
+        </div>
+      </section>
+    </section>
+
+    <section id="storesPage" style="display:none;">
+      <div class="container">
+        <div class="stores-section">
+          <h2 class="section-title">Todas as Lojas</h2>
+          <div class="stores-grid" id="allStores" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="aboutPage" style="display:none;">
+      <div class="container">
+        <div class="card">
+          <h2>Sobre o AjudaLocal</h2>
+          <p>O AjudaLocal é uma plataforma que conecta pequenos comércios locais com a comunidade. Acreditamos que juntos podemos fortalecer a economia da nossa região.</p>
+          <div class="featured-image" style="background:#f1f5f9;display:flex;align-items:center;justify-content:center;color:#666">
+            <i class="fas fa-users" style="font-size: 4rem;"></i>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="storeDetailPage" class="store-detail-page">
+      <div class="store-detail-header">
+        <div class="container">
+          <button class="btn" onclick="showPage('home')" style="background:rgba(255,255,255,0.2);color:#fff;margin-bottom:1rem">
+            <i class="fas fa-arrow-left"></i> Voltar
+          </button>
+          <div id="storeDetailHeader"></div>
+        </div>
+      </div>
+      <div class="store-detail-content">
+        <div class="container">
+          <div class="store-detail-grid">
+            <div>
+              <div id="storeDetailImage" class="store-detail-image">
+                <i class="fas fa-store" style="font-size: 3rem;"></i>
+              </div>
+              <div class="card" style="margin-top:1.5rem">
+                <h3>Informações da Loja</h3>
+                <p><strong>Endereço:</strong> <span id="storeDetailAddress"></span></p>
+                <p><strong>Telefone:</strong> <span id="storeDetailPhone"></span></p>
+                <p><strong>Horário de Funcionamento:</strong> <span id="storeDetailHours"></span></p>
+                <p><strong>Formas de Pagamento:</strong> <span id="storeDetailPayment"></span></p>
+              </div>
+            </div>
+            <div>
+              <div class="card">
+                <h3>Descrição</h3>
+                <p id="storeDetailDescription"></p>
+              </div>
+              
+              <div class="card" style="margin-top:1.5rem">
+                <h3>Produtos</h3>
+                <div class="products-grid" id="storeDetailProducts"></div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="chat-container">
+            <div class="chat-header">
+              <h3>Chat com a Loja</h3>
+            </div>
+            <div class="chat-messages" id="storeChatMessages"></div>
+            <div class="chat-input">
+              <input type="text" id="chatMessageInput" placeholder="Digite sua mensagem...">
+              <button class="btn btn-primary" id="sendChatMessage">Enviar</button>
+            </div>
+          </div>
+          
+          <div class="comments-section">
+            <h3>Comentários</h3>
+            <div id="storeComments"></div>
+            <div class="comment-form">
+              <input type="text" id="commentInput" placeholder="Deixe um comentário...">
+              <button class="btn btn-primary" id="submitComment">Comentar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="dashboardPage" class="dashboard-section" style="display:none;">
+      <div class="container">
+        <div class="card">
+          <h2>Meu Painel</h2>
+          <div id="userDashboard"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="whatsapp-float" id="whatsapp" role="link" aria-label="Abrir contato via WhatsApp">
+    <i class="fab fa-whatsapp"></i>
+  </div>
+
+  <footer>
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <h3>AjudaLocal</h3>
+          <p>Conectando comércios locais com a comunidade.</p>
+        </div>
+        <div>
+          <h3>Links</h3>
+          <a href="#" onclick="showPage('home', this);return false;" style="color:#fff;">Início</a><br>
+          <a href="#" onclick="showPage('stores', this);return false;" style="color:#fff;">Lojas</a><br>
+          <a href="#" onclick="openModal('storeModal', this);return false;" style="color:#fff;">Cadastrar</a>
+        </div>
+        <div>
+          <h3>Contato</h3>
+          <p>contato@ajudalocal.com</p>
+          <p>(11) 9999-9999</p>
+        </div>
+      </div>
+      
+      <div style="text-align:center;padding-top:1rem;border-top:1px solid rgba(255,255,255,0.06)">
+        <p>&copy; 2024 AjudaLocal. Todos os direitos reservados.</p>
+      </div>
+    </div>
+  </footer>
+
+  <div id="storeModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="storeModalTitle">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="storeModalTitle">Cadastrar Loja</h3>
+        <button class="close-btn" aria-label="Fechar" data-close>&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="storeForm">
+          <div class="form-group">
+            <label class="form-label" for="storeName">Nome da Loja</label>
+            <input id="storeName" name="name" class="form-control" type="text" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="storeCategory">Categoria</label>
+            <select id="storeCategory" name="category" class="form-control" required>
+              <option value="">Selecione...</option>
+              <option>Alimentação</option>
+              <option>Vestuário</option>
+              <option>Serviços</option>
+              <option>Varejo</option>
+              <option>Produtos de Limpeza</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="storeDescription">Descrição</label>
+            <textarea id="storeDescription" name="description" class="form-control" rows="3" required></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="storePhone">Telefone</label>
+            <input id="storePhone" name="phone" class="form-control" type="tel" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="storeAddress">Endereço</label>
+            <input id="storeAddress" name="address" class="form-control" type="text" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="storeHours">Horário de Funcionamento</label>
+            <input id="storeHours" name="hours" class="form-control" type="text" placeholder="Ex: Seg-Sex: 9h-18h, Sáb: 9h-13h" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="storePayment">Formas de Pagamento</label>
+            <input id="storePayment" name="payment" class="form-control" type="text" placeholder="Ex: Dinheiro, Cartão, PIX" />
+          </div>
+          
+          <!-- CAMPO DE IMAGEM DA LOJA ADICIONADO -->
+          <div class="form-group">
+            <label class="form-label" for="storeImage">Imagem da Loja</label>
+            <input id="storeImage" name="image" class="form-control" type="file" accept="image/*" />
+            <div id="imagePreview" style="margin-top:10px"></div>
+          </div>
+          
+          <h4 style="margin:1.5rem 0 1rem 0">Produtos</h4>
+          <div id="productFields">
+            <div class="product-field form-group">
+              <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end">
+                <div>
+                  <label class="form-label">Nome do Produto</label>
+                  <input type="text" class="form-control product-name" placeholder="Nome do produto">
+                </div>
+                <div>
+                  <label class="form-label">Preço</label>
+                  <input type="text" class="form-control product-price" placeholder="R$ 0,00">
+                </div>
+                <button type="button" class="btn" onclick="removeProductField(this)" style="background:#ef4444;color:white">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </div>
+              <!-- CAMPO DE IMAGEM DO PRODUTO ADICIONADO -->
+              <div style="margin-top:10px">
+                <label class="form-label">Imagem do Produto</label>
+                <input type="file" class="form-control product-image" accept="image/*">
+                <div class="product-image-preview" style="margin-top:10px"></div>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="btn" onclick="addProductField()" style="margin-bottom:1.5rem">
+            <i class="fas fa-plus"></i> Adicionar Produto
+          </button>
+          
+          <button type="submit" class="btn btn-primary" style="width:100%;"> <i class="fas fa-check"></i> Cadastrar</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="loginModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="loginModalTitle">Entrar</h3>
+        <button class="close-btn" aria-label="Fechar" data-close>&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="background:#e3f2fd;padding:1rem;border-radius:8px;margin-bottom:1rem;">
+          <h4 style="margin:0 0 0.5rem 0;color:#1565c0;">📋 Contas de Teste:</h4>
+          <p style="margin:0.25rem 0;"><strong>Cliente:</strong> cliente@teste.com / senha123</p>
+          <p style="margin:0.25rem 0;"><strong>Lojista:</strong> lojista@teste.com / senha123</p>
+        </div>
+        <form id="loginForm">
+          <div class="form-group">
+            <label class="form-label" for="loginEmail">Email</label>
+            <input id="loginEmail" name="email" class="form-control" type="email" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="loginPassword">Senha</label>
+            <input id="loginPassword" name="password" class="form-control" type="password" required />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Entrar</button>
+        </form>
+        <p style="text-align:center;margin-top:1rem;">
+          Não tem conta? <a href="#" onclick="openModal('registerModal');closeModal('loginModal');return false">Cadastre-se</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div id="registerModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="registerModalTitle">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="registerModalTitle">Criar Conta</h3>
+        <button class="close-btn" aria-label="Fechar" data-close>&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="user-type-selector">
+          <button type="button" class="user-type-btn active" data-type="customer">Cliente</button>
+          <button type="button" class="user-type-btn" data-type="store_owner">Lojista</button>
+        </div>
+        <form id="registerForm">
+          <div class="form-group">
+            <label class="form-label" for="registerName">Nome Completo</label>
+            <input id="registerName" name="name" class="form-control" type="text" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="registerEmail">Email</label>
+            <input id="registerEmail" name="email" class="form-control" type="email" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="registerPassword">Senha</label>
+            <input id="registerPassword" name="password" class="form-control" type="password" required />
+          </div>
+          <div id="storeOwnerFields" style="display:none;">
+            <div class="form-group">
+              <label class="form-label" for="registerStoreName">Nome da Loja</label>
+              <input id="registerStoreName" name="storeName" class="form-control" type="text" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="registerCNPJ">CNPJ (Opcional)</label>
+              <input id="registerCNPJ" name="cnpj" class="form-control" type="text" />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Criar Conta</button>
+        </form>
+        <p style="text-align:center;margin-top:1rem;">
+          Já tem conta? <a href="#" onclick="openModal('loginModal');closeModal('registerModal');return false">Faça login</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // APENAS A STAR LIMP - SEM IMAGENS PRÉ-DEFINIDAS
+    const DEFAULT_STORES = [
+      {
+        id: 1,
+        name: "Star Limp - Produtos de Limpeza",
+        category: "Produtos de Limpeza",
+        description: "Produtos de limpeza de alta qualidade para sua casa e empresa. Trabalhamos com as melhores marcas do mercado e oferecemos atendimento personalizado. Entre em contato pelo WhatsApp!",
+        phone: "(62) 98436-2772",
+        address: "Atendimento em toda região - Goiás",
+        hours: "Segunda a Sexta: 08h às 18h",
+        payment: "PIX, Dinheiro e Cartão",
+        image: null, // IMAGEM COMEÇA COMO NULL
+        products: [
+          { name: "Detergente Líquido", price: "R$ 3,50", image: null },
+          { name: "Desinfetante", price: "R$ 8,90", image: null },
+          { name: "Água Sanitária", price: "R$ 5,00", image: null },
+          { name: "Sabão em Pó", price: "R$ 12,00", image: null }
+        ],
+        chat: [],
+        comments: [],
+        ownerId: null,
+        ownerName: "Star Limp"
+      }
+    ];
+
+    let currentUser = null;
+    let userType = null;
+    let currentStoreId = null;
+    let stores = [];
+    let users = [];
+
+    function loadStores() {
+      try {
+        const stored = localStorage.getItem('ajudaLocal_stores');
+        if (!stored) {
+          const defaultStores = DEFAULT_STORES.slice();
+          localStorage.setItem('ajudaLocal_stores', JSON.stringify(defaultStores));
+          return defaultStores;
+        }
+        return JSON.parse(stored);
+      } catch (e) {
+        return DEFAULT_STORES.slice();
+      }
+    }
+
+    function saveStores() {
+      try {
+        localStorage.setItem('ajudaLocal_stores', JSON.stringify(stores));
+      } catch (e) {
+        console.error('Erro ao salvar lojas:', e);
+      }
+    }
+
+    function loadUsers() {
+      try {
+        const stored = localStorage.getItem('ajudaLocal_users');
+        return stored ? JSON.parse(stored) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveUsers() {
+      try {
+        localStorage.setItem('ajudaLocal_users', JSON.stringify(users));
+      } catch (e) {
+        console.error('Erro ao salvar usuários:', e);
+      }
+    }
+
+    function checkAuth() {
+      try {
+        const loggedUser = localStorage.getItem('ajudaLocal_currentUser');
+        if (loggedUser) {
+          currentUser = JSON.parse(loggedUser);
+          userType = currentUser.type;
+          updateUIForAuth(currentUser);
+          updateDashboard();
+        } else {
+          updateUIForUnauth();
+        }
+      } catch (e) {
+        updateUIForUnauth();
+      }
+    }
+
+    function registerUser(userData) {
+        try {
+            if (!users) users = [];
+            if (!Array.isArray(users)) users = [];
+
+            const emailNormalizado = userData.email.toLowerCase().trim();
+            const existingUser = users.find(u => 
+                u.email && u.email.toLowerCase() === emailNormalizado
+            );
+
+            if (existingUser) {
+                throw new Error('Este email já está cadastrado.');
+            }
+
+            const newUser = {
+                id: Date.now() + Math.floor(Math.random() * 1000),
+                email: emailNormalizado,
+                password: userData.password,
+                name: userData.name.trim(),
+                type: userData.type || 'customer',
+                storeName: userData.storeName ? userData.storeName.trim() : null,
+                cnpj: userData.cnpj ? userData.cnpj.trim() : null,
+                createdAt: new Date().toISOString()
+            };
+
+            users.push(newUser);
+            saveUsers();
+            
+            const verifyUsers = loadUsers();
+            const verified = verifyUsers.find(u => u.email === newUser.email);
+            
+            if (!verified) {
+                throw new Error('Erro ao salvar usuário.');
+            }
+
+            return newUser;
+
+        } catch (error) {
+            throw error;
+        }
+    }
+
+    function loginUser(email, password) {
+        if (!users) users = [];
+        const user = users.find(u => u.email === email && u.password === password);
+        if (!user) {
+            throw new Error('Email ou senha incorretos');
+        }
+        return user;
+    }
+
+    function logout() {
+        currentUser = null;
+        userType = null;
+        localStorage.removeItem('ajudaLocal_currentUser');
+        updateUIForUnauth();
+        showPage('home');
+    }
+
+    function updateUIForAuth(user) {
+        const nav = document.querySelector('nav ul');
+        if (nav) {
+            nav.innerHTML = `
+            <li><a href="#" onclick="showPage('home', this);return false;">Início</a></li>
+            <li><a href="#" onclick="showPage('stores', this);return false;">Lojas</a></li>
+            <li><a href="#" onclick="showPage('about', this);return false;">Sobre</a></li>
+            <li><a href="#" onclick="showPage('dashboard', this);return false;">Meu Painel</a></li>
+            <li><a href="#" onclick="logout();return false;">Sair (${user.name || user.email})</a></li>
+            `;
+        }
+    }
+
+    function updateUIForUnauth() {
+        const nav = document.querySelector('nav ul');
+        if (nav) {
+            nav.innerHTML = `
+            <li><a href="#" onclick="showPage('home', this);return false;">Início</a></li>
+            <li><a href="#" onclick="showPage('stores', this);return false;">Lojas</a></li>
+            <li><a href="#" onclick="showPage('about', this);return false;">Sobre</a></li>
+            <li><a href="#" onclick="openModal('loginModal', this);return false;">Entrar</a></li>
+            `;
+        }
+    }
+
+    function updateDashboard() {
+        const dashboard = document.getElementById('userDashboard');
+        if (!dashboard) return;
+        
+        if (userType === 'store_owner') {
+            const userStores = stores.filter(store => store.ownerId === currentUser.id);
+            dashboard.innerHTML = `
+            <h3>Painel do Lojista</h3>
+            <p>Bem-vindo ao seu painel administrativo, ${currentUser.name}!</p>
+            <div class="dashboard-actions">
+                <div class="action-card">
+                <i class="fas fa-store"></i>
+                <h4>Minha Loja</h4>
+                <p>Gerencie informações da sua loja</p>
+                <button class="btn btn-primary" onclick="openModal('storeModal')">Cadastrar Loja</button>
+                </div>
+                <div class="action-card">
+                <i class="fas fa-list"></i>
+                <h4>Minhas Lojas</h4>
+                <p>${userStores.length} loja(s) cadastrada(s)</p>
+                <button class="btn btn-primary" onclick="showPage('stores')">Ver Lojas</button>
+                </div>
+            </div>
+            `;
+        } else {
+            dashboard.innerHTML = `
+            <h3>Painel do Cliente</h3>
+            <p>Bem-vindo de volta, ${currentUser.name}!</p>
+            <div class="dashboard-actions">
+                <div class="action-card">
+                <i class="fas fa-comment"></i>
+                <h4>Minhas Conversas</h4>
+                <p>Continue suas conversas</p>
+                <button class="btn btn-primary" onclick="showPage('stores')">Ver Lojas</button>
+                </div>
+            </div>
+            `;
+        }
+    }
+
+    function createTestUsers() {
+        const testUsers = [
+            {
+                email: "cliente@teste.com",
+                password: "senha123",
+                name: "Cliente Teste",
+                type: "customer"
+            },
+            {
+                email: "lojista@teste.com", 
+                password: "senha123",
+                name: "Lojista Teste",
+                type: "store_owner",
+                storeName: "Minha Loja Teste"
+            }
+        ];
+
+        testUsers.forEach(testUser => {
+            try {
+                const existing = users.find(u => u.email === testUser.email);
+                if (!existing) {
+                    registerUser(testUser);
+                }
+            } catch (e) {
+            }
+        });
+    }
+
+    function renderStores() {
+        const featuredGrid = document.getElementById('featuredStores');
+        const allGrid = document.getElementById('allStores');
+
+        if (!featuredGrid || !allGrid) return;
+
+        const html = stores.map(store => `
+            <article class="store-card" tabindex="0" aria-labelledby="store-${store.id}-name" data-id="${store.id}">
+            <div class="store-image">
+                <i class="fas fa-store" style="color: #666; font-size: 3rem;"></i>
+            </div>
+            <div class="store-info">
+                <span class="store-category">${escapeHtml(store.category)}</span>
+                <h3 id="store-${store.id}-name">${escapeHtml(store.name)}</h3>
+                <p>${escapeHtml(store.description.substring(0, 100))}${store.description.length > 100 ? '...' : ''}</p>
+                <p><strong>Telefone:</strong> ${escapeHtml(store.phone)}</p>
+            </div>
+            </article>
+        `).join('');
+
+        featuredGrid.innerHTML = html;
+        allGrid.innerHTML = html;
+
+        document.querySelectorAll('.store-card').forEach(card => {
+            card.addEventListener('click', function() {
+            const storeId = parseInt(this.getAttribute('data-id'));
+            openStoreDetail(storeId);
+            });
+        });
+    }
+
+    function openStoreDetail(storeId) {
+        const store = stores.find(s => s.id === storeId);
+        if (!store) return;
+        
+        currentStoreId = storeId;
+        
+        document.getElementById('storeDetailHeader').innerHTML = `
+            <h1>${escapeHtml(store.name)}</h1>
+            <p>${escapeHtml(store.category)}</p>
+        `;
+        
+        const storeImage = document.getElementById('storeDetailImage');
+        storeImage.innerHTML = `<i class="fas fa-store" style="font-size: 3rem;"></i>`;
+        
+        document.getElementById('storeDetailDescription').textContent = store.description;
+        document.getElementById('storeDetailAddress').textContent = store.address;
+        document.getElementById('storeDetailPhone').textContent = store.phone;
+        document.getElementById('storeDetailHours').textContent = store.hours || 'Não informado';
+        document.getElementById('storeDetailPayment').textContent = store.payment || 'Não informado';
+        
+        const productsGrid = document.getElementById('storeDetailProducts');
+        if (store.products && store.products.length > 0) {
+            productsGrid.innerHTML = store.products.map(product => `
+            <div class="product-card">
+                <div class="product-image">
+                    <i class="fas fa-box" style="color: #666; font-size: 2rem;"></i>
+                </div>
+                <div class="product-info">
+                <h4>${escapeHtml(product.name)}</h4>
+                <p class="product-price">${escapeHtml(product.price)}</p>
+                </div>
+            </div>
+            `).join('');
+        } else {
+            productsGrid.innerHTML = '<p>Esta loja ainda não cadastrou produtos.</p>';
+        }
+        
+        renderChat(store);
+        renderComments(store);
+        showPage('storeDetail');
+    }
+
+    function renderChat(store) {
+        const chatMessages = document.getElementById('storeChatMessages');
+        if (!chatMessages) return;
+        
+        if (store.chat && store.chat.length > 0) {
+            chatMessages.innerHTML = store.chat.map(msg => `
+            <div class="message ${msg.author}">
+                <strong>${msg.author === 'client' ? 'Você' : 'Loja'}:</strong> ${escapeHtml(msg.message)}
+            </div>
+            `).join('');
+        } else {
+            chatMessages.innerHTML = '<p>Nenhuma mensagem ainda. Inicie uma conversa!</p>';
+        }
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function renderComments(store) {
+        const commentsContainer = document.getElementById('storeComments');
+        if (!commentsContainer) return;
+        
+        if (store.comments && store.comments.length > 0) {
+            commentsContainer.innerHTML = store.comments.map(comment => `
+            <div class="comment">
+                <p><strong>${escapeHtml(comment.user)}:</strong> ${escapeHtml(comment.text)}</p>
+                <small>${new Date(comment.date).toLocaleDateString('pt-BR')}</small>
+            </div>
+            `).join('');
+        } else {
+            commentsContainer.innerHTML = '<p>Nenhum comentário ainda. Seja o primeiro a comentar!</p>';
+        }
+    }
+
+    function sendChatMessage(storeId, message) {
+        if (!currentUser) {
+            alert('Você precisa estar logado para enviar mensagens');
+            openModal('loginModal');
+            return;
+        }
+
+        const store = stores.find(s => s.id === storeId);
+        if (!store) return;
+
+        if (!store.chat) store.chat = [];
+        
+        store.chat.push({
+            author: 'client',
+            message: message,
+            date: new Date().toISOString(),
+            userId: currentUser.id,
+            user: currentUser.name
+        });
+
+        saveStores();
+        renderChat(store);
+    }
+
+    function addComment(storeId, commentText) {
+        if (!currentUser) {
+            alert('Você precisa estar logado para comentar');
+            openModal('loginModal');
+            return;
+        }
+
+        const store = stores.find(s => s.id === storeId);
+        if (!store) return;
+
+        if (!store.comments) store.comments = [];
+        
+        store.comments.push({
+            user: currentUser.name,
+            text: commentText,
+            date: new Date().toISOString(),
+            userId: currentUser.id
+        });
+
+        saveStores();
+        renderComments(store);
+    }
+
+    function handleRegister(form) {
+        const selectedUserType = document.querySelector('.user-type-btn.active')?.dataset.type || 'customer';
+        
+        const userData = {
+            email: form.email.value,
+            password: form.password.value,
+            name: form.name.value,
+            type: selectedUserType,
+            storeName: selectedUserType === 'store_owner' ? form.storeName.value : null,
+            cnpj: selectedUserType === 'store_owner' ? form.cnpj.value : null
+        };
+
+        try {
+            const user = registerUser(userData);
+            currentUser = user;
+            userType = user.type;
+            
+            localStorage.setItem('ajudaLocal_currentUser', JSON.stringify(user));
+            
+            closeModal('registerModal');
+            form.reset();
+            updateUIForAuth(user);
+            updateDashboard();
+            
+            alert('✅ Conta criada com sucesso!');
+        } catch (error) {
+            alert('Erro ao criar conta: ' + error.message);
+        }
+    }
+
+    function handleLogin(form) {
+        try {
+            const user = loginUser(form.email.value, form.password.value);
+            currentUser = user;
+            userType = user.type;
+            
+            localStorage.setItem('ajudaLocal_currentUser', JSON.stringify(user));
+            
+            closeModal('loginModal');
+            form.reset();
+            updateUIForAuth(user);
+            updateDashboard();
+            
+            alert('✅ Login realizado com sucesso!');
+        } catch (error) {
+            alert('Erro no login: ' + error.message);
+        }
+    }
+
+    function addStoreFromForm(form) {
+        if (!currentUser) {
+            alert('Você precisa estar logado para cadastrar uma loja');
+            openModal('loginModal');
+            return;
+        }
+
+        const storeData = {
+            id: Date.now(),
+            name: form.name.value.trim(),
+            category: form.category.value,
+            description: form.description.value.trim(),
+            phone: form.phone.value.trim(),
+            address: form.address.value.trim(),
+            hours: form.hours.value.trim(),
+            payment: form.payment.value.trim(),
+            products: [],
+            chat: [],
+            comments: [],
+            ownerId: currentUser.id,
+            ownerName: currentUser.name,
+            image: document.getElementById('imagePreview')?.querySelector('img')?.src || null
+        };
+
+        const productFields = document.querySelectorAll('.product-field');
+        productFields.forEach(field => {
+            const name = field.querySelector('.product-name').value.trim();
+            const price = field.querySelector('.product-price').value.trim();
+            const productImage = field.querySelector('.product-image-preview img')?.src || null;
+            
+            if (name && price) {
+            storeData.products.push({ 
+                name, 
+                price,
+                image: productImage
+            });
+            }
+        });
+
+        if (!storeData.name) {
+            alert('Preencha o nome da loja');
+            return;
+        }
+
+        stores.push(storeData);
+        saveStores();
+        
+        closeModal('storeModal');
+        form.reset();
+        const imagePreview = document.getElementById('imagePreview');
+        if (imagePreview) imagePreview.innerHTML = '';
+        
+        alert('🏪 Loja cadastrada com sucesso!');
+        renderStores();
+    }
+
+    function escapeHtml(str) {
+        if (typeof str !== 'string') return '';
+        return str.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#039;");
+    }
+
+    function showPage(pageId, el) {
+        document.querySelectorAll('main > section').forEach(section => section.style.display = 'none');
+        const pageEl = document.getElementById(pageId + 'Page') || document.getElementById(pageId);
+        if (pageEl) pageEl.style.display = 'block';
+        document.querySelectorAll('nav a').forEach(a => a.removeAttribute('aria-current'));
+        if (el) el.setAttribute('aria-current','page');
+    }
+
+    let lastFocusedElement = null;
+    let trapKeydownHandler = null;
+
+    function openModal(modalId, opener) {
+        const modal = document.getElementById(modalId);
+        if (!modal) return;
+        lastFocusedElement = opener || document.activeElement;
+        modal.setAttribute('open','');
+        modal.style.display = 'flex';
+        requestAnimationFrame(() => {
+            const focusable = modal.querySelector('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+            if (focusable) focusable.focus();
+        });
+        trapFocus(modal);
+    }
+
+    function closeModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (!modal) return;
+        modal.removeAttribute('open');
+        modal.style.display = 'none';
+        if (trapKeydownHandler) {
+            modal.removeEventListener('keydown', trapKeydownHandler);
+        }
+        if (lastFocusedElement) lastFocusedElement.focus();
+        lastFocusedElement = null;
+    }
+
+    function trapFocus(modal) {
+        const focusableSelectors = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+        const nodes = Array.from(modal.querySelectorAll(focusableSelectors)).filter(n => n.offsetParent !== null);
+        if (nodes.length === 0) return;
+        const first = nodes[0];
+        const last = nodes[nodes.length - 1];
+        trapKeydownHandler = function(e) {
+            if (e.key === 'Tab') {
+            if (e.shiftKey) {
+                if (document.activeElement === first) { e.preventDefault(); last.focus(); }
+            } else {
+                if (document.activeElement === last) { e.preventDefault(); first.focus(); }
+            }
+            }
+            if (e.key === 'Escape') {
+            const parentModal = e.target.closest('.modal');
+            if (parentModal && parentModal.id) closeModal(parentModal.id);
+            }
+        };
+        modal.addEventListener('keydown', trapKeydownHandler);
+    }
+
+    function addProductField() {
+        const productFields = document.getElementById('productFields');
+        if (!productFields) return;
+        
+        const newField = document.createElement('div');
+        newField.className = 'product-field form-group';
+        newField.innerHTML = `
+            <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end">
+            <div>
+                <label class="form-label">Nome do Produto</label>
+                <input type="text" class="form-control product-name" placeholder="Nome do produto">
+            </div>
+            <div>
+                <label class="form-label">Preço</label>
+                <input type="text" class="form-control product-price" placeholder="R$ 0,00">
+            </div>
+            <button type="button" class="btn" onclick="removeProductField(this)" style="background:#ef4444;color:white">
+                <i class="fas fa-trash"></i>
+            </button>
+            </div>
+            <div style="margin-top:10px">
+            <label class="form-label">Imagem do Produto</label>
+            <input type="file" class="form-control product-image" accept="image/*">
+            <div class="product-image-preview" style="margin-top:10px"></div>
+            </div>
+        `;
+        productFields.appendChild(newField);
+    }
+
+    function removeProductField(button) {
+        const field = button.closest('.product-field');
+        if (field) field.remove();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        stores = loadStores();
+        users = loadUsers();
+        
+        createTestUsers();
+        
+        checkAuth();
+        
+        renderStores();
+
+        document.getElementById('btnOpenStoreModal')?.addEventListener('click', (e) => openModal('storeModal', e.currentTarget));
+        document.getElementById('btnGoToStores')?.addEventListener('click', () => showPage('stores', document.querySelector('nav a[onclick*="stores"]')));
+        document.getElementById('whatsapp')?.addEventListener('click', () => window.open('https://wa.me/5511999999999?text=Olá! Gostaria de informações sobre o AjudaLocal','_blank'));
+
+        document.getElementById('btnIncreaseText')?.addEventListener('click', () => setTextSize(getTextSize() + 2));
+        document.getElementById('btnDecreaseText')?.addEventListener('click', () => { const cur = getTextSize(); if(cur > 10) setTextSize(cur - 2); });
+        document.getElementById('btnToggleTheme')?.addEventListener('click', toggleThemeClass);
+
+        document.getElementById('storeForm')?.addEventListener('submit', (e) => { e.preventDefault(); addStoreFromForm(e.target); });
+        document.getElementById('loginForm')?.addEventListener('submit', (e) => { e.preventDefault(); handleLogin(e.target); });
+        document.getElementById('registerForm')?.addEventListener('submit', (e) => { e.preventDefault(); handleRegister(e.target); });
+
+        document.getElementById('sendChatMessage')?.addEventListener('click', function() {
+            const input = document.getElementById('chatMessageInput');
+            const message = input?.value.trim();
+            if (message && currentStoreId && currentUser) {
+            sendChatMessage(currentStoreId, message);
+            if (input) input.value = '';
+            }
+        });
+
+        document.getElementById('submitComment')?.addEventListener('click', function() {
+            const input = document.getElementById('commentInput');
+            const comment = input?.value.trim();
+            if (comment && currentStoreId && currentUser) {
+            addComment(currentStoreId, comment);
+            if (input) input.value = '';
+            }
+        });
+
+        document.querySelectorAll('.user-type-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+            document.querySelectorAll('.user-type-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            const storeOwnerFields = document.getElementById('storeOwnerFields');
+            if (storeOwnerFields) {
+                storeOwnerFields.style.display = this.dataset.type === 'store_owner' ? 'block' : 'none';
+            }
+            });
+        });
+
+        // FUNCIONALIDADE DE UPLOAD DE IMAGEM DA LOJA
+        document.getElementById('storeImage')?.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            const preview = document.getElementById('imagePreview');
+            
+            if (file && preview) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                preview.innerHTML = `<img src="${e.target.result}" class="image-preview" alt="Preview da imagem da loja">`;
+            };
+            reader.readAsDataURL(file);
+            } else if (preview) {
+            preview.innerHTML = '';
+            }
+        });
+
+        // FUNCIONALIDADE DE UPLOAD DE IMAGEM DOS PRODUTOS
+        document.addEventListener('change', function(e) {
+            if (e.target.classList.contains('product-image')) {
+            const file = e.target.files[0];
+            const preview = e.target.nextElementSibling;
+            
+            if (file && preview) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                preview.innerHTML = `<img src="${e.target.result}" class="product-preview" alt="Preview do produto">`;
+                };
+                reader.readAsDataURL(file);
+            } else if (preview) {
+                preview.innerHTML = '';
+            }
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            const close = e.target.closest('[data-close]');
+            if (close) {
+            const modal = close.closest('.modal');
+            if (modal && modal.id) closeModal(modal.id);
+            }
+            if (e.target.classList.contains('modal')) {
+            if (e.target.id) closeModal(e.target.id);
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+            document.querySelectorAll('.modal[open]').forEach(m => { if(m.id) closeModal(m.id); });
+            }
+            if ((e.ctrlKey || e.metaKey) && e.key === '+') { e.preventDefault(); setTextSize(getTextSize() + 2); }
+            if ((e.ctrlKey || e.metaKey) && e.key === '-') { e.preventDefault(); const cur = getTextSize(); if(cur > 10) setTextSize(cur - 2); }
+        });
+    });
+
+    function setTextSize(px) { document.documentElement.style.setProperty('--text-size', px + 'px'); }
+    function getTextSize() {
+        const val = getComputedStyle(document.documentElement).getPropertyValue('--text-size');
+        return parseInt(val) || 16;
+    }
+    function toggleThemeClass() {
+        document.body.classList.toggle('dark-theme');
+        const pressed = document.body.classList.contains('dark-theme');
+        const btn = document.getElementById('btnToggleTheme');
+        if (btn) btn.setAttribute('aria-pressed', String(pressed));
+    }
+  </script>
+</body>
+</html>
